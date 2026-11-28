@@ -322,15 +322,6 @@ function hitElement(p, { exclude, nodesOnly = false } = {}) {
         }
         const inside = p.x >= el.x - tol && p.x <= el.x + el.w + tol && p.y >= el.y - tol && p.y <= el.y + el.h + tol;
         if (!inside) continue;
-        if (el.type === "frame") {
-            const nearBorder =
-                Math.abs(p.x - el.x) <= tol * 1.5 ||
-                Math.abs(p.x - el.x - el.w) <= tol * 1.5 ||
-                Math.abs(p.y - el.y) <= tol * 1.5 ||
-                Math.abs(p.y - el.y - el.h) <= tol * 1.5 ||
-                p.y <= el.y + 26;
-            if (!nearBorder) continue;
-        }
         return el;
     }
     return null;
@@ -852,9 +843,7 @@ function finishEditing(cancel = false) {
         if (target.mode === "edit") {
             const el = byId(doc).get(target.id);
             if (el && el.label !== text) {
-                const update = { id: target.id, label: text };
-                if (el.type === "text") Object.assign(update, textSize(text, el.style.fontSize, el));
-                commit({ update: [update] });
+                commit({ update: [labelUpdate(el, text)] });
             }
         } else if (text.trim()) {
             const id = newId("text");
@@ -868,12 +857,17 @@ function finishEditing(cancel = false) {
     render();
 }
 
-function textSize(text, fontSize, el) {
+function textSize(text, fontSize) {
     const lines = text.split("\n").flatMap((line) => wrapText(line, 1e6, fontSize));
     const w = Math.max(40, ...lines.map((line) => textWidth(line, fontSize))) + 16;
     const h = Math.max(1, lines.length) * fontSize * 1.25 + 12;
-    if (el) return { w: r1(Math.max(w, 40)), h: r1(Math.max(h, el.h)) };
     return { w: r1(w), h: r1(h) };
+}
+
+function labelUpdate(el, text) {
+    const update = { id: el.id, label: text };
+    if (el.type === "text") Object.assign(update, textSize(text, el.style.fontSize));
+    return update;
 }
 
 editor.addEventListener("keydown", (e) => {
@@ -1028,12 +1022,15 @@ function updateProps() {
     if (!els.length) return;
     const nodes = els.filter((el) => el.type !== "arrow");
     const arrows = els.filter((el) => el.type === "arrow");
+    $("prop-label-row").classList.toggle("hidden", els.length !== 1);
+    $("prop-edit").disabled = els.length !== 1;
     $("prop-type-row").classList.toggle("hidden", !nodes.length || arrows.length > 0);
     $("prop-service-row").classList.toggle("hidden", nodes.length !== 1 || nodes[0].type !== "azure-service" || arrows.length > 0);
     $("prop-fill-row").classList.toggle("hidden", !nodes.length);
     $("prop-head-row").classList.toggle("hidden", !arrows.length);
     $("prop-route-row").classList.toggle("hidden", !arrows.length);
     const first = els[0];
+    if (els.length === 1 && document.activeElement !== $("prop-label")) $("prop-label").value = first.label;
     if (nodes.length) $("prop-type").value = nodes[0].type;
     if (nodes.length === 1 && nodes[0].type === "azure-service") $("prop-service").value = nodes[0].service;
     if (arrows.length) {
@@ -1073,7 +1070,28 @@ $("pen-colors").firstElementChild?.classList.add("active");
 $("prop-dashed").addEventListener("change", (e) => updateSelectedStyle({ dashed: e.target.checked }));
 $("prop-head").addEventListener("change", (e) => updateSelectedStyle({ head: e.target.value }));
 $("prop-route").addEventListener("change", (e) => updateSelectedStyle({ route: e.target.value }));
+$("prop-edit").addEventListener("click", () => {
+    const els = selectedElements();
+    if (els.length === 1) openEditor({ mode: "edit", id: els[0].id });
+});
 $("prop-delete").addEventListener("click", deleteSelection);
+$("prop-label").addEventListener("change", (e) => {
+    const els = selectedElements();
+    if (els.length !== 1) return;
+    const text = e.target.value.replace(/\s+$/g, "");
+    if (els[0].label !== text) commit({ update: [labelUpdate(els[0], text)] });
+});
+$("prop-label").addEventListener("keydown", (e) => {
+    e.stopPropagation();
+    if (e.key === "Escape") {
+        e.preventDefault();
+        e.target.value = selectedElements()[0]?.label || "";
+        e.target.blur();
+    } else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        e.target.blur();
+    }
+});
 $("prop-type").addEventListener("change", (e) => {
     const type = e.target.value;
     const special = type === "text" ? DEFAULT_STYLE.text : type === "frame" ? DEFAULT_STYLE.frame : type === "azure-service" ? DEFAULT_STYLE["azure-service"] : null;

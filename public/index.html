@@ -56,6 +56,9 @@
     </div>
 
     <div id="props" class="panel hidden">
+        <label id="prop-label-row" class="vertical">Label
+            <textarea id="prop-label" aria-label="Selected element label" rows="3" spellcheck="false"></textarea>
+        </label>
         <label id="prop-type-row">Shape
             <select id="prop-type">
                 <option value="rect">Rectangle</option>
@@ -88,7 +91,10 @@
                 <option value="elbow">Elbow</option>
             </select>
         </label>
-        <button id="prop-delete" class="danger">Delete</button>
+        <div class="prop-actions">
+            <button id="prop-edit">Open editor</button>
+            <button id="prop-delete" class="danger">Delete</button>
+        </div>
     </div>
 
     <div id="refine" class="panel">

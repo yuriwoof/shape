@@ -16,7 +16,7 @@ The source file is also kept in this repository at [`docs/videos/shape-demo.mp4`
 
 - No dependencies, no build step (vanilla JS + SVG, Node standard library only)
 - Unfinished freehand strokes are shown in color; only the new strokes are sent to the AI on each refine
-- Shapes and arrows stay fully editable (select, move, resize, edit labels, restyle)
+- Shapes and arrows stay fully editable (select, move, resize, edit labels, restyle); select any element to edit its label directly in the properties panel
 - Arrows are bound to the elements they connect, and follow when a box is moved
 - Undo / redo, pan & zoom, export to SVG / PNG / JSON / Mermaid
 - No external network calls or external LLM APIs — it uses the model already powering your Copilot session
@@ -53,7 +53,7 @@ If you're working inside a Copilot session, you can ask the agent to install the
 
 3. Optionally type an instruction in the bottom bar (e.g. "make it a 3-tier layout and add a DB", "left-to-right layout"), then press **✨ Finish** (Ctrl+Enter).
 4. The sketch image and the current diagram are sent to the agent, which replaces your rough strokes with clean, editable shapes.
-5. Keep sketching on top of the finished diagram and refine again whenever you like. You can also edit the shapes directly by hand (select, drag, resize, double-click to edit a label).
+5. Keep sketching on top of the finished diagram and refine again whenever you like. You can also edit the shapes directly by hand (select, drag, resize, edit the label in the properties panel, or double-click to edit it on the canvas).
 
    ![A finished, editable Azure architecture diagram with VNet, App Service, Private Endpoint and SQL Database](docs/images/canvas-diagram-finished.jpg)
 
@@ -79,6 +79,7 @@ SVG / PNG exports include the official icons; JSON exports include the editable 
 | Ctrl+Z / Ctrl+Shift+Z | Undo / Redo |
 | Delete | Delete selected element(s) |
 | Double-click | Edit label |
+| Ctrl+Enter in the properties label field | Save label |
 
 ## Architecture
 

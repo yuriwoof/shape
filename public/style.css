@@ -122,9 +122,24 @@ html, body, #app {
     width: 220px;
 }
 #props label, #props .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted); }
+#props label.vertical { align-items: stretch; flex-direction: column; gap: 4px; }
 #props label.check { justify-content: flex-start; color: var(--fg); }
 #props select { font: inherit; padding: 2px 4px; border-radius: 6px; border: 1px solid var(--border); background: #fff; }
 #prop-service { max-width: 130px; }
+#prop-label {
+    width: 100%;
+    min-height: 58px;
+    resize: vertical;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 6px;
+    color: var(--fg);
+    background: #fff;
+    font: inherit;
+    line-height: 1.35;
+}
+#prop-label:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+#props .prop-actions { display: flex; gap: 6px; justify-content: flex-end; }
 
 .swatches { display: flex; flex-wrap: wrap; gap: 3px; }
 .swatches button {

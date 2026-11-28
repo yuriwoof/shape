@@ -71,6 +71,33 @@ test("partial style updates merge with existing style", () => {
     assert.equal(web.style.fill, "#ffffff");
 });
 
+test("generated element labels, styles and services remain editable and deletable", () => {
+    const generated = applyPatch(emptyDocument("generated"), {
+        add: [
+            { id: "text", type: "text", label: "Old text" },
+            { id: "service", type: "azure-service", service: "app-service", label: "Generated API" },
+            { id: "frame", type: "frame", label: "Generated group" },
+            { id: "arrow", type: "arrow", from: "service", to: "text", label: "calls" },
+        ],
+    }).doc;
+    const updated = applyPatch(generated, {
+        update: [
+            { id: "text", label: "Edited text", x: 25, y: 30 },
+            { id: "service", label: "Customer API", service: "key-vault", style: { fill: "#e7f5ff" } },
+            { id: "frame", label: "Edited group", w: 500 },
+            { id: "arrow", label: "reads", style: { head: "both", route: "elbow" } },
+        ],
+    }).doc;
+    const elements = new Map(updated.elements.map((element) => [element.id, element]));
+    assert.equal(elements.get("text").label, "Edited text");
+    assert.equal(elements.get("service").service, "key-vault");
+    assert.equal(elements.get("service").label, "Customer API");
+    assert.equal(elements.get("frame").w, 500);
+    assert.equal(elements.get("arrow").style.route, "elbow");
+    const deleted = applyPatch(updated, { delete: [...elements.keys()] }).doc;
+    assert.deepEqual(deleted.elements, []);
+});
+
 test("normalizeDocument tolerates garbage", () => {
     const doc = normalizeDocument({ elements: [null, { type: "rect" }, 5], strokes: "x" }, "id");
     assert.equal(doc.elements.length, 1);
