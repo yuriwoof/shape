@@ -75,6 +75,8 @@ test("serves the UI shell and core modules with CSP", async () => {
     assert.match(page.text, /id="board"/);
     assert.match(page.text, /<html lang="en">/);
     assert.match(page.text, />✨ Finish</);
+    assert.match(page.text, /id="prop-label"/);
+    assert.match(page.text, /id="prop-edit"/);
     assert.match(page.headers["content-security-policy"], /script-src 'self'/);
     const core = await call("GET", "/core/model.mjs");
     assert.equal(core.status, 200);
